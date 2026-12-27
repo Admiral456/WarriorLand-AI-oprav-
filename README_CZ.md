@@ -4,10 +4,10 @@ Druhá vývojová verze projektu WarriorLand AI Doctor. Tato verze je záměrně
 
 ## Novinky 0.2.0
 
-- Nový režim \`sftp\`: připojí se přes SFTP a **nespouští žádné vzdálené shell příkazy**.
-- Režim \`ssh\` zůstává k dispozici pro pevně definované read-only dotazy \`java -version\` a \`uname -srm\`.
+- Nový režim `sftp`: připojí se přes SFTP a **nespouští žádné vzdálené shell příkazy**.
+- Režim `ssh` zůstává k dispozici pro pevně definované read-only dotazy `java -version` a `uname -srm`.
 - U každého JAR pluginu se počítá SHA-256 kontrolní součet.
-- Logy se seskupují do opakujících se skupin \`ERROR\` a \`WARNING\`.
+- Logy se seskupují do opakujících se skupin `ERROR` a `WARNING`.
 - Základní filtry citlivých údajů byly rozšířeny o běžné GitHub/AWS/Slack tokeny a bloky privátních klíčů.
 - Ověřují se rozsahy limitů v konfiguraci.
 - ZIP export odmítá nebezpečné názvy položek.
@@ -25,50 +25,50 @@ Druhá vývojová verze projektu WarriorLand AI Doctor. Tato verze je záměrně
 ## Požadavky
 
 - Python 3.11 nebo novější.
-- Pro \`ssh\` a \`sftp\`: volitelný balíček Paramiko.
-- Pro \`local\` režim není potřeba žádná externí Python knihovna.
+- Pro `ssh` a `sftp`: volitelný balíček Paramiko.
+- Pro `local` režim není potřeba žádná externí Python knihovna.
 
 ## Instalace
 
 Rozbal ZIP na počítači, který má přístup k Hostify, a v kořenové složce spusť:
 
-\`\`\`bash
+```bash
 python -m venv .venv
-\`\`\`
+```
 
 Windows PowerShell:
 
-\`\`\`powershell
+```powershell
 .\\.venv\\Scripts\\Activate.ps1
 python -m pip install -e ".[ssh]"
-\`\`\`
+```
 
 Linux/macOS:
 
-\`\`\`bash
+```bash
 source .venv/bin/activate
 python -m pip install -e '.[ssh]'
-\`\`\`
+```
 
 ## Vytvoření konfigurace
 
-\`\`\`bash
+```bash
 wlai-doctor init-config
-\`\`\`
+```
 
 Pokud příkaz ještě není dostupný:
 
-\`\`\`bash
+```bash
 python -m warriorland_ai_doctor init-config
-\`\`\`
+```
 
 ## Doporučení pro Hostify
 
-Doporučuji nejdříve použít \`mode = "sftp"\`. Tento režim pouze čte soubory a nesnaží se spouštět příkazy přes SSH shell.
+Doporučuji nejdříve použít `mode = "sftp"`. Tento režim pouze čte soubory a nesnaží se spouštět příkazy přes SSH shell.
 
-V \`config.toml\` nastav:
+V `config.toml` nastav:
 
-\`\`\`toml
+```toml
 [scan]
 mode = "sftp"
 server_root = "/SKUTECNA/CESTA/K/SERVERU"
@@ -81,29 +81,29 @@ username = "TVUJ_UZIVATEL"
 auth = "key"
 key_file = "~/.ssh/id_ed25519"
 known_hosts = "~/.ssh/known_hosts"
-\`\`\`
+```
 
-\`server_root\` musí být skutečná absolutní cesta na Hostify ke složce, ve které jsou adresáře \`plugins\` a \`logs\`. Cestu ověř ve správci souborů Hostify nebo ve svém SSH terminálu. Nepoužívej odhadnutou cestu. Host, uživatelské jméno a port přepiš přesně podle SFTP údajů z Hostify; nepředpokládej, že port musí být 22.
+`server_root` musí být skutečná absolutní cesta na Hostify ke složce, ve které jsou adresáře `plugins` a `logs`. Cestu ověř ve správci souborů Hostify nebo ve svém SSH terminálu. Nepoužívej odhadnutou cestu. Host, uživatelské jméno a port přepiš přesně podle SFTP údajů z Hostify; nepředpokládej, že port musí být 22.
 
 Potom spusť:
 
-\`\`\`bash
+```bash
 wlai-doctor discover --config config.toml
-\`\`\`
+```
 
-ZIP report vznikne ve složce \`wlai-reports\`.
+ZIP report vznikne ve složce `wlai-reports`.
 
 ### Rozdíl mezi režimy
 
-- \`local\`: skenuje serverové soubory dostupné na tomto počítači. Verze Javy je verze diagnostického počítače.
-- \`sftp\`: čte vzdálené soubory pomocí SFTP; nespouští vzdálené příkazy. Verzi Javy nezjišťuje.
-- \`ssh\`: používá stejné SFTP čtení a navíc spustí pouze pevně dané neškodné dotazy \`java -version\` a \`uname -srm\`. Java z SSH PATH nemusí být Java, se kterou běží Minecraft proces.
+- `local`: skenuje serverové soubory dostupné na tomto počítači. Verze Javy je verze diagnostického počítače.
+- `sftp`: čte vzdálené soubory pomocí SFTP; nespouští vzdálené příkazy. Verzi Javy nezjišťuje.
+- `ssh`: používá stejné SFTP čtení a navíc spustí pouze pevně dané neškodné dotazy `java -version` a `uname -srm`. Java z SSH PATH nemusí být Java, se kterou běží Minecraft proces.
 
 ## Ověření SSH host key
 
-Nástroj odmítá neznámý SSH host key. Před prvním připojením musí být fingerprint Hostify ověřen nezávislým důvěryhodným způsobem a host key uložen do souboru \`known_hosts\`. Nepovoluj automatické přijímání neznámých klíčů.
+Nástroj odmítá neznámý SSH host key. Před prvním připojením musí být fingerprint Hostify ověřen nezávislým důvěryhodným způsobem a host key uložen do souboru `known_hosts`. Nepovoluj automatické přijímání neznámých klíčů.
 
-Pokud použiješ \`auth = "password"\`, heslo se zadává interaktivně a neukládá se do konfigurace. Preferuj SSH klíč.
+Pokud použiješ `auth = "password"`, heslo se zadává interaktivně a neukládá se do konfigurace. Preferuj SSH klíč.
 
 ## Bezpečnost reportu
 
@@ -122,4 +122,4 @@ SHA-256 pluginů slouží k identifikaci přesně skenovaných JAR souborů; sam
 
 **Verze 0.2.0 je pouze diagnostický nástroj. Není to autonomní správce serveru a nemá oprávnění provádět změny.**
 
-> Bezpečnost: tento GitHub repozitář je v době importu veřejný. Nikdy sem neukládej skutečný \`config.toml\`, logy z produkčního serveru, diagnostické ZIP reporty, SSH klíče, hesla, tokeny ani webhooky.
+> Bezpečnost: tento GitHub repozitář je v době importu veřejný. Nikdy sem neukládej skutečný `config.toml`, logy z produkčního serveru, diagnostické ZIP reporty, SSH klíče, hesla, tokeny ani webhooky.
