@@ -15,9 +15,9 @@ from .models import DiscoveryResult, PluginInfo
 from .redact import redact_text
 
 SERVER_PATTERNS = [
-    (re.compile(r"(?i)This server is running\\s+(Paper|Purpur)\\s+version\\s+([^\\s(]+)"), "software_version"),
-    (re.compile(r"(?i)Starting minecraft server version\\s+([^\\s]+)"), "minecraft_version"),
-    (re.compile(r"(?i)Running\\s+(Paper|Purpur)\\s+version\\s+([^\\s]+)"), "software_version"),
+    (re.compile(r"(?i)This server is running\s+(Paper|Purpur)\s+version\s+([^\s(]+)"), "software_version"),
+    (re.compile(r"(?i)Starting minecraft server version\s+([^\s]+)"), "minecraft_version"),
+    (re.compile(r"(?i)Running\s+(Paper|Purpur)\s+version\s+([^\s]+)"), "software_version"),
 ]
 _CONFIG_SUFFIXES = (".yml", ".yaml", ".toml", ".json", ".conf", ".properties")
 
@@ -35,16 +35,16 @@ def _read_tail(path: Path, limit: int) -> str:
 
 
 def _yaml_scalar(text: str, key: str) -> str | None:
-    match = re.search(rf"(?m)^\\s*{re.escape(key)}\\s*:\\s*([^#\\r\\n]+)", text)
-    return match.group(1).strip().strip('"\\'') if match else None
+    match = re.search(rf"(?m)^\s*{re.escape(key)}\s*:\s*([^#\r\n]+)", text)
+    return match.group(1).strip().strip('"\'') if match else None
 
 
 def _yaml_list(text: str, key: str) -> list[str]:
-    match = re.search(rf"(?ms)^\\s*{re.escape(key)}\\s*:\\s*\\n((?:\\s+-[^\\r\\n]*\\n?)*)", text)
+    match = re.search(rf"(?ms)^\s*{re.escape(key)}\s*:\s*\n((?:\s+-[^\r\n]*\n?)*)", text)
     if not match:
         scalar = _yaml_scalar(text, key)
         return [scalar] if scalar else []
-    return [line.strip()[1:].strip().strip('"\\'') for line in match.group(1).splitlines() if line.strip().startswith("-")]
+    return [line.strip()[1:].strip().strip('"\'') for line in match.group(1).splitlines() if line.strip().startswith("-")]
 
 
 def _sha256(path: Path) -> str:
@@ -128,7 +128,7 @@ def summarize_log_errors(log_text: str, max_groups: int = 40) -> list[dict[str, 
     """Group noteworthy log lines by a normalized message fingerprint."""
     counts: Counter[tuple[str, str]] = Counter()
     examples: dict[tuple[str, str], str] = {}
-    timestamp = re.compile(r"^\\[[^]]{1,40}\\]\\s*")
+    timestamp = re.compile(r"^\[[^]]{1,40}\]\s*")
     for raw_line in log_text.splitlines():
         line = raw_line.strip()
         if not line:
@@ -141,9 +141,9 @@ def summarize_log_errors(log_text: str, max_groups: int = 40) -> list[dict[str, 
         else:
             continue
         normalized = timestamp.sub("", line)
-        normalized = re.sub(r"\\b\\d{4}-\\d{2}-\\d{2}[T ][0-9:.+-]+\\b", "<TIME>", normalized)
+        normalized = re.sub(r"\b\d{4}-\d{2}-\d{2}[T ][0-9:.+-]+\b", "<TIME>", normalized)
         normalized = re.sub(r"0x[0-9a-fA-F]+", "<ADDRESS>", normalized)
-        normalized = re.sub(r"\\s+", " ", normalized)[:300]
+        normalized = re.sub(r"\s+", " ", normalized)[:300]
         key = (level, normalized)
         counts[key] += 1
         examples.setdefault(key, redact_text(line[:500]))
