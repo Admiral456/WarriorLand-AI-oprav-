@@ -13,7 +13,7 @@ authors = [{ name = "Admiral456" }]
 dependencies = []
 
 [project.optional-dependencies]
-ssh = ["paramiko>=3.4,<5]
+ssh = ["paramiko>=3.4,<5"]
 
 [project.scripts]
 wlai-doctor = "warriorland_ai_doctor.cli:main"
