@@ -1,0 +1,23 @@
+# WarriorLand AI Doctor 0.2 – pouze čtecí diagnostika
+# local = testovací kopie; ssh = SSH + SFTP; sftp = pouze SFTP bez shell příkazů.
+
+[scan]
+mode = "sftp"
+server_root = "/CESTA/K/MINECRAFT/SERVERU"
+output_dir = "./wlai-reports"
+max_depth = 8
+max_entries = 5000
+max_log_bytes = 1000000
+max_script_bytes = 250000
+max_jar_bytes = 80000000
+max_total_jar_bytes = 500000000
+include_script_contents = true
+
+[ssh]
+host = ""
+port = 22
+username = ""
+auth = "key"
+key_file = "~/.ssh/id_ed25519"
+known_hosts = "~/.ssh/known_hosts"
+connect_timeout_seconds = 12
