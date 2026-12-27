@@ -10,7 +10,7 @@ from .models import DiscoveryResult
 
 
 def _md_cell(value: object) -> str:
-    return str(value if value is not None else "—").replace("|", "\\|").replace("\`", "'").replace("\r", " ").replace("\n", " ")
+    return str(value if value is not None else "—").replace("|", "\\|").replace("`", "'").replace("\r", " ").replace("\n", " ")
 
 
 def _safe_archive_name(name: str) -> str | None:
@@ -44,14 +44,14 @@ def build_report(result: DiscoveryResult, payloads: dict[str, bytes], output_dir
     errors = "\n".join(f"- {item}" for item in result.errors) or "- Žádné chyby při skenování."
     report = f"""# WarriorLand AI Doctor – Discovery report
 
-- Verze nástroje: \`{result.tool_version}\`
-- Režim: \`{result.scan_mode}\`
-- Čas UTC: \`{result.scan_time_utc}\`
-- Kořen serveru: \`{result.server_root}\`
-- Java: \`{result.java_version or 'Nezjištěna'}\`
+- Verze nástroje: `{result.tool_version}`
+- Režim: `{result.scan_mode}`
+- Čas UTC: `{result.scan_time_utc}`
+- Kořen serveru: `{result.server_root}`
+- Java: `{result.java_version or 'Nezjištěna'}`
 - Rozsah zjištění Javy: {result.java_detection_scope or 'Neuveden'}
-- Software serveru: \`{result.server_software or 'Nezjištěn'}\`
-- Verze Minecraft/serveru: \`{result.server_version or 'Nezjištěna'}\`
+- Software serveru: `{result.server_software or 'Nezjištěn'}`
+- Verze Minecraft/serveru: `{result.server_version or 'Nezjištěna'}`
 - Počet zjištěných JAR pluginů: **{len(result.plugins)}**
 - Počet Skript souborů: **{len(result.skript_files)}**
 - Počet konfiguračních souborů: **{len(result.config_files)}**
@@ -65,11 +65,11 @@ def build_report(result: DiscoveryResult, payloads: dict[str, bytes], output_dir
 
 ## Skripty
 
-{chr(10).join(f'- \`{item}\`' for item in result.skript_files) if result.skript_files else '- Skripty nebyly nalezeny.'}
+{chr(10).join(f'- `{item}`' for item in result.skript_files) if result.skript_files else '- Skripty nebyly nalezeny.'}
 
 ## Konfigurační soubory (pouze názvy)
 
-{chr(10).join(f'- \`{item}\`' for item in result.config_files[:500]) if result.config_files else '- Konfigurační soubory nebyly nalezeny.'}
+{chr(10).join(f'- `{item}`' for item in result.config_files[:500]) if result.config_files else '- Konfigurační soubory nebyly nalezeny.'}
 
 ## Souhrn logů
 
@@ -91,9 +91,9 @@ Poznámka: Souhrn je založen na textových vzorcích a není důkazem příčin
 
 - Tento report byl vytvořen pouze čtecím skenem.
 - Nástroj v této verzi nic neupravuje, nemaže, nenahrává ani nerestartuje.
-- V režimu \`local\` se Java zjišťuje na počítači, kde běží diagnostický nástroj; nemusí odpovídat Javě serveru.
-- V režimu \`ssh\` se Java zjišťuje přes příkaz dostupný v SSH PATH; nemusí odpovídat Javě běžícího Minecraft procesu.
-- V režimu \`sftp\` se žádné vzdálené příkazy nespouštějí a Java se nezjišťuje.
+- V režimu `local` se Java zjišťuje na počítači, kde běží diagnostický nástroj; nemusí odpovídat Javě serveru.
+- V režimu `ssh` se Java zjišťuje přes příkaz dostupný v SSH PATH; nemusí odpovídat Javě běžícího Minecraft procesu.
+- V režimu `sftp` se žádné vzdálené příkazy nespouštějí a Java se nezjišťuje.
 - Konfigurační soubory jsou v reportu uvedeny pouze názvem; jejich obsah se neexportuje.
 - Logy a Skripty procházejí best-effort filtrem citlivých údajů. Před sdílením reportu je vždy ručně zkontroluj.
 - Report může obsahovat interní názvy pluginů, cesty a technické informace o serveru.
