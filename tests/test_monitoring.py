@@ -1,3 +1,4 @@
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -6,6 +7,14 @@ from warriorland_ai_doctor.monitoring import EventStore
 
 
 class MonitoringTests(unittest.TestCase):
+    def test_database_connections_are_closed(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            store = EventStore(Path(temp_dir) / "events.sqlite3")
+            with store._connection() as connection:
+                connection.execute("SELECT 1")
+            with self.assertRaises(sqlite3.ProgrammingError):
+                connection.execute("SELECT 1")
+
     def test_first_run_starts_at_end_by_default(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             store = EventStore(Path(temp_dir) / "events.sqlite3")
