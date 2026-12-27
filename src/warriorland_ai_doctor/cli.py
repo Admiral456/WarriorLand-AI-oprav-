@@ -7,9 +7,10 @@ from pathlib import Path
 from . import __version__
 from .archive import build_report
 from .config import load_config
+from .monitoring import EventStore, run_monitor
 from .scanner import scan_local
 
-CONFIG_TEMPLATE = '''# WarriorLand AI Doctor 0.2 – pouze čtecí diagnostika
+CONFIG_TEMPLATE = '''# WarriorLand AI Doctor 0.3 – pouze čtecí diagnostika a monitoring
 # local = testovací kopie; ssh = SSH + SFTP; sftp = pouze SFTP bez shell příkazů.
 
 [scan]
@@ -39,11 +40,24 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="wlai-doctor", description="WarriorLand AI Doctor – read-only discovery")
     parser.add_argument("--version", action="version", version=f"WarriorLand AI Doctor {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
+
     init = sub.add_parser("init-config", help="Vytvoří ukázkový config.toml")
     init.add_argument("--path", default="config.toml")
+
     discover = sub.add_parser("discover", help="Provede pouze čtecí inventarizaci serveru a vytvoří ZIP report")
     discover.add_argument("--config", default="config.toml")
     discover.add_argument("--output", default=None, help="Volitelné přepsání výstupní složky")
+
+    monitor = sub.add_parser("monitor", help="Průběžně sleduje latest.log a ukládá historii do SQLite")
+    monitor.add_argument("--config", default="config.toml")
+    monitor.add_argument("--db", default="./wlai-data/events.sqlite3")
+    monitor.add_argument("--interval", type=int, default=5, help="Interval kontroly v sekundách (1–300)")
+    monitor.add_argument("--once", action="store_true", help="Provede pouze jednu kontrolu")
+    monitor.add_argument("--from-start", action="store_true", help="Při prvním spuštění přečte log od začátku")
+
+    events = sub.add_parser("events", help="Vypíše uložené skupiny chyb z SQLite")
+    events.add_argument("--db", default="./wlai-data/events.sqlite3")
+    events.add_argument("--limit", type=int, default=30)
     return parser
 
 
@@ -59,11 +73,42 @@ def main() -> int:
         print(f"Vytvořena ukázková konfigurace: {path}")
         return 0
 
+    if args.command == "events":
+        try:
+            store = EventStore(Path(args.db))
+            rows = store.list_events(args.limit)
+            if not rows:
+                print("V databázi zatím nejsou zaznamenané chyby.")
+                return 0
+            for row in rows:
+                print(f"[{row['level']}] {row['occurrences']}× | {row['last_seen_utc']} | {row['example']}")
+            return 0
+        except Exception as exc:
+            print(f"Chyba: {type(exc).__name__}: {exc}", file=sys.stderr)
+            return 1
+
     try:
         config_path = Path(args.config).expanduser()
         config = load_config(config_path)
         print(f"WarriorLand AI Doctor {__version__} – pouze čtecí režim")
         print("Nebudou prováděny změny souborů, opravy ani restarty.")
+        if args.command == "monitor":
+            def show_findings(findings):
+                for finding in findings:
+                    print(f"[{finding.level}] nově {finding.occurrences}× | {finding.example}", flush=True)
+
+            print(f"Monitoruji latest.log každých {args.interval} s. Databáze: {Path(args.db).expanduser()}")
+            print("První spuštění začne na konci logu; pro historický sken použij --from-start.")
+            run_monitor(
+                config,
+                Path(args.db),
+                interval_seconds=args.interval,
+                once=args.once,
+                from_start=args.from_start,
+                on_findings=show_findings,
+            )
+            return 0
+
         if config.scan.mode == "local":
             result, payloads = scan_local(config.scan)
         elif config.scan.mode == "ssh":
@@ -72,6 +117,7 @@ def main() -> int:
         else:
             from .ssh_discovery import scan_sftp
             result, payloads = scan_sftp(config.scan, config.ssh)
+
         output_dir = Path(args.output).expanduser() if args.output else Path(config.scan.output_dir).expanduser()
         report_path = build_report(result, payloads, output_dir)
         errors = sum(1 for finding in result.log_findings if finding.get("level") == "ERROR")
@@ -83,6 +129,9 @@ def main() -> int:
         print(f"Skupiny logů: {len(result.log_findings)} | ERROR skupiny: {errors} | WARNING skupiny: {warnings}")
         print("\nZkontroluj report před případným sdílením v ChatGPT.")
         return 0 if not result.errors else 1
+    except KeyboardInterrupt:
+        print("\nMonitoring ukončen uživatelem.")
+        return 130
     except Exception as exc:
         print(f"Chyba: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 1
