@@ -57,7 +57,7 @@ def _connect(ssh_cfg: SSHConfig):
 
 def _valid_remote_name(name: str) -> bool:
     # SFTP filenames are single path segments. Reject suspicious values defensively.
-    return bool(name) and name not in {".", ".."} and "/" not in name and "\\\\" not in name and "\\x00" not in name
+    return bool(name) and name not in {".", ".."} and "/" not in name and "\\" not in name and "\\x00" not in name
 
 
 def _scan_sftp_tree(scan: ScanConfig, ssh_cfg: SSHConfig, mode: str, allow_shell: bool) -> tuple[DiscoveryResult, dict[str, bytes]]:
@@ -161,7 +161,7 @@ def _scan_sftp_tree(scan: ScanConfig, ssh_cfg: SSHConfig, mode: str, allow_shell
                                     with sftp.file(str(path), "rb") as handle:
                                         data = handle.read(scan.max_script_bytes + 1)
                                     if len(data) <= scan.max_script_bytes:
-                                        safe_rel = rel.replace("\\\\", "/")
+                                        safe_rel = rel.replace("\\", "/")
                                         payloads[f"scripts/{safe_rel}.redacted.txt"] = redact_text(data.decode("utf-8", errors="replace")).encode("utf-8")
                                 except OSError:
                                     result.warnings.append(f"Nelze přečíst Skript: {rel}")
