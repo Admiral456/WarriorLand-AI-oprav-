@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "warriorland-ai-doctor"
+version = "0.2.0"
+description = "Read-only discovery and diagnostic report generator for the WarriorLand Minecraft server"
+readme = "README_CZ.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary - WarriorLand project" }
+authors = [{ name = "WarriorLand" }]
+dependencies = []
+
+[project.optional-dependencies]
+ssh = ["paramiko>=3.4,<5"]
+
+[project.scripts]
+wlai-doctor = "warriorland_ai_doctor.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
