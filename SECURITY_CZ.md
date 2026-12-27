@@ -1,32 +1,33 @@
-# Bezpečnost a hranice WarriorLand AI Doctor 0.2.0
+# Bezpečnost a hranice WarriorLand AI Doctor
 
-## Režim 0.2.0
+## Režim 0.3.0
 
-Toto vydání je pouze čtecí diagnostický nástroj. Neobsahuje modul pro zápis na server, opravy, restartování, správu Discordu ani vzdálené příkazy z reportu.
+Verze 0.3.0 je diagnostický a monitorovací nástroj pouze pro čtení. Neobsahuje vzdálený zápis, opravování souborů, restartování serveru, správu Discordu ani automatické AI API požadavky.
 
-- \`local\`: čte serverovou kopii na počítači, kde běží nástroj.
-- \`sftp\`: čte vzdálené soubory přes SFTP; nevykonává shell příkazy.
-- \`ssh\`: čte soubory přes SFTP a navíc vykonává pouze pevně definované dotazy \`java -version\` a \`uname -srm\`.
+- `local`: čte serverovou kopii na diagnostickém počítači.
+- `sftp`: čte vzdálené soubory přes SFTP; nevykonává shell příkazy.
+- `ssh`: Discovery používá pouze pevně dané read-only dotazy; průběžný monitor se i v tomto režimu připojuje pouze přes SFTP.
 
 ## Přístupové údaje
 
 - Preferuj SSH klíč před heslem.
-- Neznámý SSH host key je odmítnut. Nezapínej automatické přijímání neznámých klíčů.
+- Neznámý SSH host key je odmítnut.
 - Heslo zadané interaktivně se neukládá do konfigurace.
-- SSH privátní klíč nevkládej do složky projektu ani do reportu.
+- SSH privátní klíč nevkládej do složky projektu ani reportu.
 - Používej účet s přístupem pouze k souborům daného Minecraft serveru.
 
-## Diagnostické ZIP reporty
+## Diagnostické reporty
 
-Report může obsahovat:
-- názvy pluginů, verze a SHA-256 JAR,
-- názvy konfiguračních souborů,
-- redigované Skripty,
-- konec \`latest.log\`,
-- absolutní cestu ke kořeni serveru a technické detaily prostředí.
+Report může obsahovat názvy pluginů, verze, SHA-256 JAR, názvy konfigurací, redigované Skripty, část `latest.log`, absolutní cestu ke kořeni serveru a technické detaily prostředí. Obsah běžných konfiguračních souborů se neexportuje. Redakce je best-effort a není zárukou odstranění všech tajemství. Před sdílením report vždy ručně zkontroluj.
 
-Obsah běžných konfiguračních souborů se v této verzi neexportuje. Redakce je best-effort a není zárukou odstranění všech tajemství. Před sdílením report vždy ručně zkontroluj.
+## Databáze monitoringu
+
+SQLite databáze `wlai-data/events.sqlite3` obsahuje lokální offsety čtení a souhrny chyb. Neobsahuje automaticky celé logy, ale ukázkové řádky chyb mohou obsahovat interní informace. Databázi nezveřejňuj a přidej ji do záloh pouze podle vlastních zásad ochrany dat.
+
+## GitHub repozitář
+
+Repozitář je v době vydání veřejný. Nikdy do něj necommituj produkční `config.toml`, logy, ZIP reporty, SQLite databáze, SSH klíče, hesla, tokeny ani webhooky. Používej pouze ukázkovou konfiguraci bez skutečných údajů.
 
 ## Produkční provoz
 
-Nespouštěj sken proti jiným serverům než WarriorLand bez jejich souhlasu. Nástroj nezískává ani neobchází oprávnění hostingu. Pokud SFTP účet nemá přístup k určité složce, tato složka se přeskočí a report uvede upozornění.
+Nástroj nezískává ani neobchází oprávnění hostingu. Verze 0.3.0 server nijak neupravuje, nezastavuje a nerestartuje. Při nedostupnosti souborů se sken přeruší nebo vypíše upozornění; nesmí se pokoušet o změnu oprávnění.
