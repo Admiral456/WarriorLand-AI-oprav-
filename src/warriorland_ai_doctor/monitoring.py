@@ -3,11 +3,12 @@ from __future__ import annotations
 
 import hashlib
 import sqlite3
+from contextlib import contextmanager
 import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
-from typing import Callable
+from typing import Callable, Iterator
 
 from .config import AppConfig
 from .scanner import summarize_log_errors
@@ -35,8 +36,17 @@ class EventStore:
         connection.execute("PRAGMA busy_timeout = 10000")
         return connection
 
+    @contextmanager
+    def _connection(self) -> Iterator[sqlite3.Connection]:
+        db = self._connect()
+        try:
+            with db:
+                yield db
+        finally:
+            db.close()
+
     def _initialize(self) -> None:
-        with self._connect() as db:
+        with self._connection() as db:
             db.execute("PRAGMA journal_mode = WAL")
             db.executescript(
                 """
@@ -72,7 +82,7 @@ class EventStore:
     ) -> list[MonitorFinding]:
         """Read only newly appended bytes, group errors, and persist the cursor."""
         now = datetime.now(timezone.utc).isoformat()
-        with self._connect() as db:
+        with self._connection() as db:
             row = db.execute(
                 "SELECT byte_offset, file_signature, pending_text FROM monitor_state WHERE source = ?",
                 (source,),
@@ -146,7 +156,7 @@ class EventStore:
 
     def list_events(self, limit: int = 50) -> list[dict[str, object]]:
         limit = max(1, min(int(limit), 500))
-        with self._connect() as db:
+        with self._connection() as db:
             rows = db.execute(
                 "SELECT level, example, occurrences, first_seen_utc, last_seen_utc FROM log_events ORDER BY last_seen_utc DESC LIMIT ?",
                 (limit,),
